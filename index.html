@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohini's Universe - Birthday Surprise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* 1. CORE RESET & THEME LAYERING */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { 
+            background: radial-gradient(circle at center, #15193b 0%, #070919 100%); 
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Particle Canvas Layer */
+        #particle-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        /* 🎵 GLOBAL FIXED MUSIC DISC CONTROLLER 🎵 */
+        .global-audio-controller {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 5000;
+            background: rgba(10, 14, 38, 0.7);
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+        .global-audio-controller.playing {
+            animation: disc-rotate 4s infinite linear;
+            border-color: #ff3366;
+            box-shadow: 0 0 20px #ff3366;
+        }
+        .global-audio-controller i {
+            font-size: 20px;
+            color: #fff;
+            transition: all 0.3s;
+        }
+        .global-audio-controller.playing i {
+            color: #ff3366;
+            text-shadow: 0 0 8px #ff3366;
+        }
+        @keyframes disc-rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 2. BALLOONS DECORATION SYSTEM */
+        .balloon-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; overflow: hidden; pointer-events: none;
+        }
+
+        .balloon {
+            position: absolute; bottom: -150px;
+            width: 50px; height: 65px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            opacity: 0.25; animation: floatUp 15s infinite linear;
+        }
+        .balloon::after {
+            content: ""; position: absolute; bottom: -12px; left: 24px;
+            width: 1px; height: 15px; background: rgba(255,255,255,0.4);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+        }
+
+        /* 3. FIXED CORNER HEARTS SYSTEM (FOR MODALS) */
+        .fixed-corner-hearts {
+            position: absolute; top: -35px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 10px;
+            pointer-events: none; z-index: 20;
+        }
+
+        .fixed-heart-cluster { display: flex; gap: 5px; position: relative; }
+
+        .fixed-heart {
+            width: 40px; height: 40px; display: inline-block; position: relative;
+            animation: mini-sway 3s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 10px rgba(255, 51, 102, 0.4));
+        }
+
+        .fixed-heart::before, .fixed-heart::after {
+            content: ""; position: absolute; top: 0; width: 24px; height: 38px;
+            border-radius: 24px 24px 0 0; background: #ff3366;
+            transform: rotate(-45deg); transform-origin: 0 100%;
+            box-shadow: inset -5px -5px 10px rgba(0,0,0,0.3);
+        }
+        .fixed-heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+        
+        .fixed-heart.h-gold::before, .fixed-heart.h-gold::after { background: linear-gradient(135deg, #fcd34d, #d97706); }
+        .fixed-heart.h-pink::before, .fixed-heart.h-pink::after { background: linear-gradient(135deg, #f43f5e, #be123c); }
+        
+        @keyframes mini-sway {
+            0% { transform: rotate(-3deg) translateY(0); }
+            100% { transform: rotate(3deg) translateY(-4px); }
+        }
+
+        /* 4. APP INTERFACE & PAGE CONTROL */
+        .app-interface {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            overflow-y: auto; padding: 20px;
+        }
+
+        /* ⏳ ULTRA-LIGHTING COUNTDOWN LOCK SCREEN DESIGN ⏳ */
+        .countdown-wrapper {
+            text-align: center; 
+            background: rgba(10, 14, 38, 0.65);
+            padding: 50px 40px; border-radius: 24px; 
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2), 0 0 80px rgba(255, 51, 102, 0.15), 0 30px 60px rgba(0,0,0,0.9);
+            max-width: 680px; width: 100%; z-index: 100;
+            position: relative;
+            animation: container-float 4s infinite ease-in-out, ambient-glow-pulse 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes ambient-glow-pulse {
+            0% { border-color: rgba(0, 255, 255, 0.25); filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.1)); }
+            100% { border-color: rgba(255, 51, 102, 0.4); filter: drop-shadow(0 0 35px rgba(255, 51, 102, 0.2)); }
+        }
+
+        @keyframes container-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .lock-status-tag {
+            display: inline-block;
+            background: rgba(255, 51, 102, 0.08);
+            border: 1px solid #ff3366; color: #ff3366;
+            padding: 8px 20px; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px; border-radius: 50px;
+            margin-bottom: 25px; text-shadow: 0 0 10px #ff3366;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.2);
+        }
+        
+        .countdown-timer-grid {
+            display: flex; justify-content: center; gap: 18px; margin: 35px 0; flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: rgba(4, 6, 18, 0.9); border: 2px solid #00ffff;
+            border-radius: 18px; padding: 18px 20px; min-width: 95px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.25), inset 0 0 10px rgba(0,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .time-box:hover {
+            border-color: #ff3366;
+            box-shadow: 0 0 25px #ff3366, inset 0 0 15px rgba(255,51,102,0.2);
+            transform: scale(1.08) translateY(-4px);
+        }
+        .time-num { font-size: 38px; font-weight: 700; color: #00ffff; text-shadow: 0 0 12px #00ffff; }
+        .time-label { font-size: 11px; text-transform: uppercase; color: #cbd5e1; margin-top: 6px; letter-spacing: 1.5px; font-weight: 600; }
+
+        /* PAGE 1: START CARD */
+        .init-btn-wrapper {
+            text-align: center; background: rgba(12, 16, 43, 0.85);
+            padding: 45px 35px; border-radius: 24px; backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 51, 102, 0.4);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            max-width: 750px; width: 100%; display: none;
+        }
+        
+        .core-fluid-btn {
+            background: #080a1c; border: 3px solid #ff3366; color: #fff;
+            padding: 18px 45px; font-size: 20px; font-weight: 700;
+            letter-spacing: 2px; border-radius: 50px; cursor: pointer;
+            text-transform: uppercase; margin-top: 20px; display: inline-block;
+            box-shadow: 0 0 20px #ff3366, inset 0 0 15px #ff3366;
+            animation: pulse-glow 1.5s infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            0% { transform: scale(1); box-shadow: 0 0 20px #ff3366; }
+            100% { transform: scale(1.04); box-shadow: 0 0 35px #ff3366, 0 0 50px #fbbf24; }
+        }
+
+        /* PAGE 2: GALLERY VIEW */
+        .gallery-page-view {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none; flex-direction: column; align-items: center;
+            justify-content: flex-start; padding-top: 3%; z-index: 12;
+            overflow-y: auto; padding-bottom: 40px;
+        }
+
+        .polaroid-string-container {
+            width: 100%; display: grid; grid-template-columns: repeat(5, 1fr);
+            grid-gap: 25px; row-gap: 50px; padding: 50px 8%; position: relative;
+        }
+
+        .polaroid-string-container::before {
+            content: ''; position: absolute; left: 8%; right: 8%; top: 65px; height: 3px;
+            background: rgba(251, 191, 36, 0.7); z-index: 1; box-shadow: 0 0 15px #fbbf24;
+        }
+
+        .dori-balloon-left { position: absolute; left: 4%; top: 15px; z-index: 15; display: flex; gap: 4px; }
+        .dori-balloon-right { position: absolute; right: 4%; top: 15px; z-index: 15; display: flex; gap: 4px; }
+        .dori-heart { width: 30px; height: 30px; display: inline-block; position: relative; }
+        .dori-heart::before, .dori-heart::after { content: ""; position: absolute; top: 0; width: 18px; height: 28px; border-radius: 18px 18px 0 0; background: linear-gradient(135deg, #f43f5e, #be123c); transform: rotate(-45deg); transform-origin: 0 100%; }
+        .dori-heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+
+        /* NEON GLASSMORPHIC PHOTO FRAMES DESIGN */
+        .polaroid-frame {
+            background: rgba(255, 255, 255, 0.04); 
+            width: 145px; height: 190px;
+            padding: 8px 8px 26px 8px; 
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6), inset 0 0 10px rgba(255,255,255,0.05);
+            backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;
+            transform-origin: top center; transform: rotate(4deg);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2; margin: 0 auto; position: relative;
+        }
+        .polaroid-frame:nth-child(even) { transform: rotate(-5deg) translateY(-5px); }
+        .polaroid-frame:hover { 
+            transform: scale(1.3) rotate(0) translateY(12px); border: 2px solid #00ffff; 
+            box-shadow: 0 0 25px #00ffff, 0 20px 40px rgba(0,0,0,0.8); background: rgba(255, 255, 255, 0.08); z-index: 25; 
+        }
+        .polaroid-frame::after {
+            content: "❤️"; position: absolute; top: -14px; left: 50%;
+            transform: translateX(-50%) rotate(-5deg); font-size: 18px;
+            text-shadow: 0 0 8px #ff3366; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); pointer-events: none;
+        }
+        .polaroid-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+
+        .gallery-footer-layout {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 90%; margin-top: 25px; padding: 0 10px; gap: 20px;
+        }
+        .gallery-note-text {
+            font-family: 'Playfair Display', serif; font-size: 18px; color: #fbbf24;
+            max-width: 500px; text-align: right; font-style: italic; line-height: 1.4;
+        }
+
+        /* 5. MODAL SYSTEM (WISH, NOTE, PROPOSAL) */
+        .modal-card {
+            background: rgba(12, 16, 43, 0.95); border-radius: 24px; text-align: center;
+            display: none; z-index: 15; position: relative; width: 100%;
+            transition: all 0.5s ease; transform: scale(0.8); opacity: 0;
+        }
+        .modal-card.reveal { transform: scale(1); opacity: 1; display: block; }
+
+        /* Wish Page Specific */
+        .cake-modal { border: 2px solid #fbbf24; padding: 40px 30px; max-width: 600px; }
+        .interactive-candle { font-size: 75px; margin: 15px 0; cursor: pointer; animation: gentle-float 2.5s infinite ease-in-out; }
+
+        /* HIGH-LIGHTING HAPPY BIRTHDAY NOTE MODAL DESIGN */
+        .birthday-note-modal { 
+            border: 2px solid #00ffff; 
+            padding: 50px 40px; 
+            max-width: 650px;
+            background: rgba(10, 14, 38, 0.65);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2), 
+                        0 0 80px rgba(251, 191, 36, 0.15), 
+                        0 25px 50px rgba(0,0,0,0.8);
+            animation: container-float 4s infinite ease-in-out, note-glow-pulse 6s infinite alternate ease-in-out;
+        }
+
+        @keyframes note-glow-pulse {
+            0% { border-color: rgba(0, 255, 255, 0.25); filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.1)); }
+            100% { border-color: rgba(251, 191, 36, 0.4); filter: drop-shadow(0 0 35px rgba(251, 191, 36, 0.2)); }
+        }
+
+        .note-h1 { font-family: 'Playfair Display', serif; font-size: 34px; margin-bottom: 20px; text-shadow: 0 0 15px rgba(255,255,255,0.1); }
+        .note-p { font-size: 16px; color: #cbd5e1; line-height: 1.8; margin-bottom: 30px; }
+
+        /* Proposal Page Specific */
+        .premium-climax-card { border: 3px solid #ff3366; padding: 40px 30px; max-width: 750px; }
+        .cinematic-proposal-graphic {
+            width: 100%; height: 280px; border-radius: 12px; overflow: hidden;
+            margin-bottom: 20px; border: 2px dashed rgba(255,51,102,0.4); background: #000;
+        }
+        .climax-h1 { font-family: 'Playfair Display', serif; font-size: 34px; margin-bottom: 15px; }
+        .beta-brand { font-family: 'Dancing Script', cursive; font-size: 45px; color: #fbbf24; }
+        .climax-p { font-size: 14px; color: #cbd5e1; line-height: 1.7; margin-bottom: 25px; }
+
+        .next-flow-btn, .final-heart-btn {
+            background: #080a1c; border: 2px solid #fbbf24; color: #fbbf24;
+            padding: 14px 40px; font-size: 16px; font-weight: 700; border-radius: 50px;
+            cursor: pointer; text-transform: uppercase; transition: all 0.3s; white-space: nowrap;
+        }
+        .next-flow-btn:hover, .final-heart-btn:hover { background: #fbbf24; color: #030712; transform: scale(1.05); }
+
+        /* 6. CUSTOM DYNAMIC ALERT POPUP */
+        .custom-alert-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 5, 15, 0.85); backdrop-filter: blur(8px);
+            z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .custom-alert-box {
+            background: rgba(16, 22, 58, 0.95); border: 3px solid #ff3366;
+            border-radius: 24px; padding: 35px 25px; text-align: center;
+            width: 100%; max-width: 520px; box-shadow: 0 0 40px #ff3366; transform: scale(0.7);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative;
+        }
+        .custom-alert-overlay.show { display: flex; }
+        .custom-alert-overlay.show .custom-alert-box { transform: scale(1); }
+
+        .alert-icon { font-size: 45px; color: #ff3366; margin-bottom: 12px; }
+        .alert-msg { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 20px; }
+
+        @keyframes gentle-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        /* 📱 7. EXTREME RESPONSIVE MEDIA QUERIES (FOR PHONES) 📱 */
+        @media screen and (max-width: 768px) {
+            .countdown-wrapper { padding: 35px 20px; }
+            .countdown-wrapper h1 { font-size: 24px !important; }
+            .countdown-wrapper p { font-size: 13px !important; line-height: 1.6 !important; }
+            .time-box { min-width: 68px; padding: 10px 8px; border-radius: 12px; }
+            .time-num { font-size: 24px !important; }
+            .time-label { font-size: 9px; letter-spacing: 0.5px; }
+
+            .init-btn-wrapper { padding: 35px 20px; }
+            .init-btn-wrapper h2 { font-size: 22px !important; line-height: 1.5 !important; }
+            .core-fluid-btn { padding: 15px 30px; font-size: 16px; }
+            .beta-brand { font-size: 30px !important; }
+
+            .polaroid-string-container {
+                grid-template-columns: repeat(2, 1fr) !important; grid-gap: 15px; row-gap: 35px; padding: 40px 4%;
+            }
+            .polaroid-string-container::before { left: 4%; right: 4%; top: 45px; }
+            .polaroid-frame { width: 115px; height: 150px; padding: 6px 6px 18px 6px; }
+            .polaroid-frame::after { font-size: 14px; top: -10px; }
+            .dori-balloon-left { left: 2%; } .dori-balloon-right { right: 2%; }
+
+            .gallery-footer-layout { flex-direction: column-reverse; text-align: center; width: 100%; margin-top: 20px; gap: 15px; }
+            .gallery-note-text { text-align: center; font-size: 15px; max-width: 100%; }
+            .next-flow-btn { width: 100%; padding: 14px; }
+
+            .note-h1 { font-size: 24px !important; }
+            .note-p { font-size: 14px !important; }
+            .cake-modal h2 { font-size: 24px !important; }
+            .climax-h1 { font-size: 24px !important; }
+            .cinematic-proposal-graphic { height: 200px !important; }
+
+            .fixed-heart { width: 30px; height: 30px; }
+            .fixed-heart::before, .fixed-heart::after { width: 18px; height: 28px; }
+            .fixed-corner-hearts { top: -25px; }
+            .global-audio-controller { top: 15px; right: 15px; width: 42px; height: 42px; }
+            .global-audio-controller i { font-size: 16px; }
+        }
+
+        @media screen and (max-width: 380px) {
+            .polaroid-string-container { grid-template-columns: 1fr !important; }
+            .polaroid-frame { width: 130px; height: 170px; }
+            .countdown-timer-grid { gap: 8px; }
+            .time-box { min-width: 60px; padding: 8px 4px; }
+            .time-num { font-size: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="birthday-song" src="song.mp3" loop></audio>
+
+    <div class="global-audio-controller" id="global-music-disc" onclick="toggleGlobalUniverseMusic()">
+        <i class="fa-solid fa-music" id="music-disc-icon"></i>
+    </div>
+
+    <div class="balloon-container" id="decor-balloons">
+        <div class="balloon" style="left: 10%; background: #ff3366; animation-delay: 0s;"></div>
+        <div class="balloon" style="left: 45%; background: #00ffff; animation-delay: 1s;"></div>
+        <div class="balloon" style="left: 85%; background: #fbbf24; animation-delay: 2s;"></div>
+    </div>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="app-interface">
+        
+        <div class="countdown-wrapper" id="lock-screen">
+            <div class="fixed-corner-hearts">
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-pink" style="margin-left:-15px; margin-top:10px;"></div></div>
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-gold" style="margin-right:-15px; margin-top:10px;"></div></div>
+            </div>
+            
+            <div class="lock-status-tag"><i class="fa-solid fa-unlock-keyhole" style="margin-right: 8px;"></i> Encrypted Surprise</div>
+            
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 36px; color: #ffffff; margin-bottom: 20px; line-height: 1.4; text-shadow: 0 0 20px rgba(255,255,255,0.1);">
+                A Beautiful Universe is Waiting... 🌌
+            </h1>
+            <p style="color: #cbd5e1; font-size: 15px; line-height: 1.8; padding: 0 10px; font-weight: 400;">
+                <span style="color: #fbbf24; font-weight: 600; text-shadow: 0 0 8px rgba(251,191,36,0.3);">Beta</span>, aapke is special day ke liye ek bohot hi pyaara sa surprise is clock ke peeche perfectly align ho raha hai. Yeh timer khatam hote hi automatic open ho jayega. Tab tak bas thoda sa intezar aur kijiye! ✨
+            </p>
+            
+            <div class="countdown-timer-grid">
+                <div class="time-box"><div class="time-num" id="days">00</div><div class="time-label">Days</div></div>
+                <div class="time-box"><div class="time-num" id="hours">00</div><div class="time-label">Hrs</div></div>
+                <div class="time-box"><div class="time-num" id="minutes">00</div><div class="time-label">Min</div></div>
+                <div class="time-box"><div class="time-num" id="seconds">00</div><div class="time-label">Sec</div></div>
+            </div>
+
+            <p style="font-size: 13px; color: #00ffff; font-style: italic; letter-spacing: 1px; opacity: 0.9; text-shadow: 0 0 8px rgba(0,255,255,0.4);">
+                ✨ Automatic Unlock Configuration: June 21, 2026 ✨
+            </p>
+        </div>
+        
+        <div class="init-btn-wrapper" id="page-start">
+            <h2 style="font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 25px; font-style: italic; line-height: 1.6; text-shadow: 0 2px 12px rgba(0,0,0,0.9); color: #ffffff;">
+                "In a universe full of stars, my eyes will always search for you, <span class="beta-brand" style="color: #fbbf24; text-shadow: 0 0 10px #fbbf24;">Beta</span>. Happy Birthday to the person who aligned my world."
+            </h2>
+            <button class="core-fluid-btn" onclick="showGalleryPage()">Happy Birthday Beta 🌟</button>
+        </div>
+
+        <div class="gallery-page-view" id="page-gallery-view">
+            <div class="dori-balloon-left">
+                <div class="dori-heart" style="transform: scale(0.9) rotate(-10deg);"></div>
+                <div class="dori-heart" style="transform: scale(0.8) rotate(5deg); margin-left:-10px;"></div>
+            </div>
+            <div class="dori-balloon-right">
+                <div class="dori-heart" style="transform: scale(0.8) rotate(-5deg);"></div>
+                <div class="dori-heart" style="transform: scale(0.9) rotate(10deg); margin-left:-10px;"></div>
+            </div>
+
+            <div class="polaroid-string-container">
+                <div class="polaroid-frame"><img src="1.jpg" alt="Beta 1"></div>
+                <div class="polaroid-frame"><img src="2.jpg" alt="Beta 2"></div>
+                <div class="polaroid-frame"><img src="3.jpg" alt="Beta 3"></div>
+                <div class="polaroid-frame"><img src="4.jpg" alt="Beta 4"></div>
+                <div class="polaroid-frame"><img src="5.jpg" alt="Beta 5"></div>
+                <div class="polaroid-frame"><img src="6.jpg" alt="Beta 6"></div>
+                <div class="polaroid-frame"><img src="7.jpg" alt="Beta 7"></div>
+                <div class="polaroid-frame"><img src="8.jpg" alt="Beta 8"></div>
+                <div class="polaroid-frame"><img src="9.jpg" alt="Beta 9"></div>
+            </div>
+            
+            <div class="gallery-footer-layout">
+                <button class="next-flow-btn" onclick="showWishPage()">Next: Make A Wish ➡️</button>
+                <div class="gallery-note-text">
+                    "Beta, these moments are the pixels of my happiness. Every glance, every smile, etched forever."
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-card cake-modal" id="page-wish">
+            <div class="fixed-corner-hearts">
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-pink" style="margin-left:-20px; margin-top:10px;"></div></div>
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-gold" style="margin-right:-20px; margin-top:10px;"></div></div>
+            </div>
+            <h2 style="font-size: 34px; font-weight: 700; color: #fbbf24; text-shadow: 0 0 15px rgba(251,191,36,0.4); margin-top: 15px;">Make a Wish, Beta! 🎂</h2>
+            <p style="color: #cbd5e1; font-size: 16px; margin-top: 10px;">Click / Blow the candle to open the final configuration.</p>
+            <div class="interactive-candle" id="candle-node" onclick="blowCandleAndShowNote()">🕯️</div>
+        </div>
+
+        <div class="modal-card birthday-note-modal" id="page-birthday-note">
+            <div class="fixed-corner-hearts">
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-pink"></div><div class="fixed-heart h-gold" style="margin-left:-20px; margin-top:10px;"></div></div>
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-pink" style="margin-right:-20px; margin-top:10px;"></div></div>
+            </div>
+            <h1 class="note-h1" style="margin-top: 15px;">Happy Birthday So Much, Mohini! ✨🎉</h1>
+            <p class="note-p">
+                Tumhari chote bache jaisi sweet smile humesha aisi hi bani rahe, aur tumhari life ka har ek din dher saari khushiyon se bhara ho. Is special day par main tumse wada karta hoon ki main hamesha tumhare saath khada rahoonga, tumhein protect karoonga aur dher saari care donga. Always stay happy, Beta!
+            </p>
+            <button class="next-flow-btn" style="border-color: #00ffff; color: #00ffff; text-shadow: 0 0 5px #00ffff;" onclick="showFinalProposalPage()">One More Surprise 🎁</button>
+        </div>
+
+        <div class="modal-card premium-climax-card" id="page-proposal">
+            <div class="fixed-corner-hearts">
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-pink" style="margin-left:-20px; margin-top:10px;"></div></div>
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-gold"></div><div class="fixed-heart h-gold" style="margin-right:-20px; margin-top:10px;"></div></div>
+            </div>
+            <div class="cinematic-proposal-graphic">
+                <img src="propose.png" alt="Our Special Moment" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </div>
+            <h1 class="climax-h1">Will You Be Mine Forever, <span class="beta-brand">Beta?</span> ❤️</h1>
+            <p class="climax-p">
+                Tumse milne ke baad mujhe samajh aaya ki khushi asal mein hoti kya hai. Tumhari chote bache jaisi sweet smile, tumhara bholapan aur tumhara mere saath hona... Meri zindagi ka sabse khoobsurat hissa ban chuka hai. Mera ye chota sa universe sirf tumhare sath poori life protect aur care karne ke liye align hua hai.
+            </p>
+            <button class="final-heart-btn" style="border-color: #ff3366; color: #ff3366; text-shadow: 0 0 5px #ff3366;" onclick="showCustomAlert()">YES, FOREVER! ❤️</button>
+        </div>
+
+    </div>
+
+    <div class="custom-alert-overlay" id="alert-layer">
+        <div class="custom-alert-box">
+            <div class="fixed-corner-hearts" style="top: -25px;">
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-pink" style="transform:scale(0.7)"></div></div>
+                <div class="fixed-heart-cluster"><div class="fixed-heart h-pink" style="transform:scale(0.7)"></div></div>
+            </div>
+            <div class="alert-icon"><i class="fa-solid fa-heart-circle-check"></i></div>
+            <h2 style="font-family:'Playfair Display'; margin-bottom:15px; font-size: 22px;">ACCESS GRANTED FOREVER! ❤️</h2>
+            <div class="alert-msg">
+                Happy Birthday, Mohini! Core engine status set to: **Happiest Person Alive!** <br><br>
+                Mera ye chota sa universe hamesha tumhare bholepan, tumhari is sweet smile aur tumhari khushiyon ko protect karne ke liye taiyar rahega. Life ke har mod par main tumhara sath nibhaunga aur dher saari care donga. Always stay smiling, Beta! 🌹
+            </div>
+            <button class="next-flow-btn" onclick="closeCustomAlert()">Close Universe 🔒</button>
+        </div>
+    </div>
+
+    <script>
+        // 🚀 AUTOMATIC TIMELOCK & COUNTDOWN MATRIX ENGINE 🚀
+        const targetDate = new Date("June 21, 2026 00:00:00").getTime();
+
+        const timerInterval = setInterval(function() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerHTML = d < 10 ? "0" + d : d;
+            document.getElementById("hours").innerHTML = h < 10 ? "0" + h : h;
+            document.getElementById("minutes").innerHTML = m < 10 ? "0" + m : m;
+            document.getElementById("seconds").innerHTML = s < 10 ? "0" + s : s;
+
+            if (difference <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById("lock-screen").style.display = "none";
+                document.getElementById("page-start").style.display = "block";
+            }
+        }, 1000);
+
+        // 🎵 GLOBAL MUSIC DISC TOGGLE SYSTEM (AUTOPLAY BYPASS PATCh) 🎵
+        function toggleGlobalUniverseMusic() {
+            const audio = document.getElementById('birthday-song');
+            const disc = document.getElementById('global-music-disc');
+            const icon = document.getElementById('music-disc-icon');
+            
+            if (audio.paused) {
+                audio.play().then(() => {
+                    disc.classList.add('playing');
+                    icon.className = 'fa-solid fa-compact-disc';
+                }).catch(err => {
+                    console.log("Audio activation restricted by core policy layout.");
+                });
+            } else {
+                audio.pause();
+                disc.classList.remove('playing');
+                icon.className = 'fa-solid fa-music';
+            }
+        }
+
+        // PARTICLE ENGINE SYSTEM
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationMode = "float"; 
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; initParticles(); });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width; this.y = Math.random() * height;
+                this.size = Math.random() * 3 + 1.5; this.speedX = Math.random() * 1.6 - 0.8; this.speedY = Math.random() * 1.6 - 0.8;
+                this.color = Math.random() > 0.4 ? '#ff3366' : '#00ffff'; this.alpha = Math.random() * 0.6 + 0.4;
+            }
+            update() {
+                if (animationMode === "float") {
+                    this.x += this.speedX; this.y += this.speedY;
+                    if (this.x < 0 || this.x > width) this.speedX *= -1;
+                    if (this.y < 0 || this.y > height) this.speedY *= -1;
+                } else if (animationMode === "gather_heart") {
+                    this.x += (this.targetX - this.x) * 0.02; this.y += (this.targetY - this.y) * 0.02;
+                } else if (animationMode === "burst") {
+                    this.x += this.speedX * 6; this.y += this.speedY * 6; this.alpha -= 0.008;
+                }
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color; ctx.shadowBlur = 15; ctx.shadowColor = this.color; ctx.fill(); ctx.restore();
+            }
+        }
+
+        function initParticles() { particles = []; for (let i = 0; i < 350; i++) particles.push(new Particle()); }
+        initParticles();
+        function render() { ctx.clearRect(0, 0, width, height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(render); }
+        render();
+
+        // NAVIGATION CONTROLLER LOGIC
+        function showGalleryPage() { 
+            document.getElementById('page-start').style.display = 'none'; 
+            document.getElementById('page-gallery-view').style.display = 'flex'; 
+        }
+
+        function showWishPage() {
+            document.getElementById('page-gallery-view').style.display = 'none';
+            animationMode = "gather_heart";
+            particles.forEach((p, index) => {
+                let t = (index / particles.length) * Math.PI * 2;
+                let hx = 16 * Math.pow(Math.sin(t), 3);
+                let hy = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+                p.targetX = (width / 2) + hx * 18; p.targetY = (height / 2) - hy * 18;
+                p.color = '#f43f5e'; p.size = 4;
+            });
+            document.getElementById('page-wish').classList.add('reveal');
+        }
+
+        function blowCandleAndShowNote() {
+            animationMode = "burst";
+            particles.forEach(p => { p.speedX = Math.random() * 5 - 2.5; p.speedY = Math.random() * 5 - 2.5; p.color = '#fbbf24'; });
+            document.getElementById('candle-node').innerHTML = "✨🎉🎂🎉✨";
+            setTimeout(() => {
+                document.getElementById('page-wish').classList.remove('reveal');
+                document.getElementById('page-birthday-note').classList.add('reveal');
+            }, 800);
+        }
+
+        function showFinalProposalPage() {
+            document.getElementById('page-birthday-note').classList.remove('reveal');
+            animationMode = "gather_heart";
+            document.getElementById('page-proposal').classList.add('reveal');
+        }
+
+        function showCustomAlert() { document.getElementById('alert-layer').style.display = 'flex'; setTimeout(()=> document.getElementById('alert-layer').classList.add('show'), 10); }
+        function closeCustomAlert() { document.getElementById('alert-layer').classList.remove('show'); setTimeout(()=> document.getElementById('alert-layer').style.display = 'none', 300); }
+    </script>
+</body>
+</html>
